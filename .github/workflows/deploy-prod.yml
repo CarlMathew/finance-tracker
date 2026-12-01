@@ -7,8 +7,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-    environment: production
+    runs-on: self-hosted
 
     env:
       TF_VAR_railway_token: ${{ secrets.RAILWAY_TOKEN }}
@@ -18,27 +17,14 @@ jobs:
       - name: Checkout reporsitory
         uses: actions/checkout@v4
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: "1.16.6"
-
       - name: Terraform Init
         working-directory: ./terraform
         run: terraform init
 
-      - name: Verify Railway token
-        run: |
-          if [ -z "$TF_VAR_railway_token" ]; then
-          echo "ERROR: Railway token is empty"
-          exit 1
-          fi
-          echo "Railway token is available"
-
       - name: Terraform Plan
         working-directory: ./terraform
-        run: terraform plan -input=false -out=tfplan
+        run: terraform plan
 
       - name: Terraform Apply
         working-directory: ./terraform
-        run: terraform apply -input=false tfplan
+        run: terraform apply -auto-approve
