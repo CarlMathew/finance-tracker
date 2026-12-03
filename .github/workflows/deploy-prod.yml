@@ -4,27 +4,29 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: [self-hosted, Windows, X64]
 
     env:
       TF_VAR_railway_token: ${{ secrets.RAILWAY_TOKEN }}
       TF_VAR_github_repository: ${{ github.repository }}
 
+    defaults:
+      run:
+        working-directory: ./terraform
+
     steps:
-      - name: Checkout reporsitory
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Terraform Init
-        working-directory: ./terraform
         run: terraform init
 
       - name: Terraform Plan
-        working-directory: ./terraform
-        run: terraform plan
+        run: terraform plan -out=tfplan
 
       - name: Terraform Apply
-        working-directory: ./terraform
-        run: terraform apply -auto-approve
+        run: terraform apply -auto-approve tfplan
